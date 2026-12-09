@@ -1,0 +1,239 @@
+{#
+  Google Agent Search の設定画面。
+
+  - 保存は本体の ACMS_POST_Config に任せる（保存するキーを config[] で宣言する）。
+  - 描画した HTML は差し込むときに標準テンプレートエンジンを通るため、説明文に波括弧を書かない。
+#}
+{% set config = acms_config({ blogId: BID }) %}
+
+{#
+  Why not {% call %} / caller(): Jinja の書き方で、Twig には無い（未定義の関数としてエラーになる）。
+  行の開始と終了を別のマクロにして、間に入力欄を書く。
+#}
+{% macro row_start(id, label, tooltip) %}
+  <div class="acms-admin-cssgrid">
+    <div class="acms-admin-g-col-12 acms-admin-g-col-sm-3">
+      <label for="{{ id }}" class="acms-admin-col-form-label">
+        {{ label }}{% if tooltip %}<i class="acms-admin-icon-tooltip acms-admin-ms-1 js-acms-tooltip-hover" data-acms-tooltip="{{ tooltip }}"></i>{% endif %}
+      </label>
+    </div>
+    <div class="acms-admin-g-col-12 acms-admin-g-col-sm-9">
+{% endmacro %}
+
+{% macro row_end() %}
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro error(config, key, method, message) %}
+  <div data-validator-label="validator-{{ key }}-{{ method }}" class="validator-result-{{ config.invalid(key, method) ? '0' : '1' }}">
+    <p class="error-text"><span class="acms-admin-icon acms-admin-icon-attention" aria-hidden="true"></span>{{ message }}</p>
+  </div>
+{% endmacro %}
+
+{% import _self as form %}
+
+<header>
+  <div>
+    @include("/admin/topicpath.html")
+  </div>
+  <div>
+    <h1 class="acms-admin-admin-title js-dialog-title">Google Agent Search</h1>
+  </div>
+</header>
+
+{% if config.saved %}
+<div role="alert" class="acms-admin-alert acms-admin-alert-info acms-admin-alert-icon">
+  <span class="acms-admin-icon acms-admin-icon-news acms-admin-alert-icon-before" aria-hidden="true"></span>
+  設定を保存しました。
+  <button type="button" class="js-acms-alert-close acms-admin-alert-icon-after acms-admin-margin-right-mini" aria-label="閉じる">×</button>
+</div>
+{% endif %}
+
+{% if config.posted and not config.valid %}
+<div role="alert" class="acms-admin-alert acms-admin-alert-danger acms-admin-alert-icon">
+  <span class="acms-admin-icon acms-admin-icon-attention acms-admin-alert-icon-before" aria-hidden="true"></span>
+  入力内容に誤りがあります。
+</div>
+{% endif %}
+
+<p>
+  Google Cloud の AI Applications で作った検索アプリ（ウェブサイトのデータストア）を使って、サイト内検索の結果を表示します。
+  テンプレートでは標準テンプレートの <code>GoogleAgentSearch</code> モジュール、または Twig の <code>module('V2_GoogleAgentSearch')</code> を使います。
+</p>
+
+<form action="" method="post" class="acms-admin-form">
+  <div class="js-acms_fix_marker acms_fix_bg">
+    <div class="acms_fix_bg_index">
+      <button type="submit" name="ACMS_POST_Config" class="acms-admin-btn-admin acms-admin-btn-admin-primary acms-admin-btn-admin-save js-saving-splash">保存</button>
+    </div>
+  </div>
+
+  <section>
+    <h2 class="acms-admin-admin-title2">検索アプリ</h2>
+    <div class="acms-admin-stack acms-admin-flex-column acms-admin-align-items-stretch" style="--acms-admin-stack-spacing: 1rem;">
+
+      {{ form.row_start('google_agent_search_mode', '認証の方式', 'API キーは公開ウェブサイトのデータストア専用です。サービスアカウントは OAuth で認証します。') }}
+        <select id="google_agent_search_mode" name="google_agent_search_mode" class="acms-admin-form-width-medium">
+          <option value="lite" {{ config.selected('google_agent_search_mode', 'lite') }}>API キー（searchLite）</option>
+          <option value="standard" {{ config.selected('google_agent_search_mode', 'standard') }}>サービスアカウント（search）</option>
+        </select>
+        <input type="hidden" name="config[]" value="google_agent_search_mode" />
+        <input type="hidden" name="google_agent_search_mode:validator#in" value="lite,standard" id="validator-google_agent_search_mode-in" />
+      {{ form.row_end() }}
+
+      {{ form.row_start('google_agent_search_project_id', 'プロジェクト ID', 'Google Cloud のプロジェクト ID') }}
+        <input id="google_agent_search_project_id" type="text" name="google_agent_search_project_id" value="{{ config.get('google_agent_search_project_id') }}" class="acms-admin-form-width-medium" />
+        <input type="hidden" name="config[]" value="google_agent_search_project_id" />
+        <input type="hidden" name="google_agent_search_project_id:validator#required" value="true" id="validator-google_agent_search_project_id-required" />
+        <input type="hidden" name="google_agent_search_project_id:validator#regex" value="^[A-Za-z0-9_-]+$" id="validator-google_agent_search_project_id-regex" />
+        <div role="alert" aria-live="assertive">
+          {{ form.error(config, 'google_agent_search_project_id', 'required', 'プロジェクト ID を入力してください。') }}
+          {{ form.error(config, 'google_agent_search_project_id', 'regex', '英数字・ハイフン・アンダースコアで入力してください。') }}
+        </div>
+      {{ form.row_end() }}
+
+      {{ form.row_start('google_agent_search_engine_id', 'アプリ ID', 'AI Applications のアプリ（エンジン）の ID') }}
+        <input id="google_agent_search_engine_id" type="text" name="google_agent_search_engine_id" value="{{ config.get('google_agent_search_engine_id') }}" class="acms-admin-form-width-medium" />
+        <input type="hidden" name="config[]" value="google_agent_search_engine_id" />
+        <input type="hidden" name="google_agent_search_engine_id:validator#required" value="true" id="validator-google_agent_search_engine_id-required" />
+        <input type="hidden" name="google_agent_search_engine_id:validator#regex" value="^[A-Za-z0-9_-]+$" id="validator-google_agent_search_engine_id-regex" />
+        <div role="alert" aria-live="assertive">
+          {{ form.error(config, 'google_agent_search_engine_id', 'required', 'アプリ ID を入力してください。') }}
+          {{ form.error(config, 'google_agent_search_engine_id', 'regex', '英数字・ハイフン・アンダースコアで入力してください。') }}
+        </div>
+      {{ form.row_end() }}
+
+      {{ form.row_start('google_agent_search_location', 'ロケーション', '空欄なら global') }}
+        <input id="google_agent_search_location" type="text" name="google_agent_search_location" value="{{ config.get('google_agent_search_location') }}" placeholder="global" class="acms-admin-form-width-medium" />
+        <input type="hidden" name="config[]" value="google_agent_search_location" />
+        <input type="hidden" name="google_agent_search_location:validator#regex" value="^[A-Za-z0-9_-]*$" id="validator-google_agent_search_location-regex" />
+        <div role="alert" aria-live="assertive">
+          {{ form.error(config, 'google_agent_search_location', 'regex', '英数字・ハイフン・アンダースコアで入力してください。') }}
+        </div>
+      {{ form.row_end() }}
+
+      {{ form.row_start('google_agent_search_serving_config', 'serving config', '空欄なら default_search') }}
+        <input id="google_agent_search_serving_config" type="text" name="google_agent_search_serving_config" value="{{ config.get('google_agent_search_serving_config') }}" placeholder="default_search" class="acms-admin-form-width-medium" />
+        <input type="hidden" name="config[]" value="google_agent_search_serving_config" />
+        <input type="hidden" name="google_agent_search_serving_config:validator#regex" value="^[A-Za-z0-9_-]*$" id="validator-google_agent_search_serving_config-regex" />
+        <div role="alert" aria-live="assertive">
+          {{ form.error(config, 'google_agent_search_serving_config', 'regex', '英数字・ハイフン・アンダースコアで入力してください。') }}
+        </div>
+      {{ form.row_end() }}
+    </div>
+  </section>
+
+  <section>
+    <h2 class="acms-admin-admin-title2">認証情報</h2>
+    <div class="acms-admin-stack acms-admin-flex-column acms-admin-align-items-stretch" style="--acms-admin-stack-spacing: 1rem;">
+
+      {{ form.row_start('google_agent_search_api_key', 'API キー', 'API キーの方式で使います。API の制限を Discovery Engine API にし、サーバーの IP アドレスで制限してください（リファラーの制限は付けません）。') }}
+        {% if envApiKey %}
+          <p>環境変数 GOOGLE_AGENT_SEARCH_API_KEY の値を使っています。ここに入力した値は使われません。</p>
+        {% endif %}
+        <input id="google_agent_search_api_key" type="password" name="google_agent_search_api_key" value="{{ config.persisted.get('google_agent_search_api_key') }}" autocomplete="off" class="acms-admin-form-width-medium" />
+        <input type="hidden" name="config[]" value="google_agent_search_api_key" />
+        <p class="acms-admin-text-muted">API キーが漏れると、第三者がこのプロジェクトの課金で検索できます。テンプレートやブラウザには出力しません。</p>
+      {{ form.row_end() }}
+
+      {{ form.row_start('google_agent_search_service_account_path', 'サービスアカウントの鍵', 'サービスアカウントの方式で使います。鍵の JSON ファイルは公開ディレクトリの外に置き、そのフルパスを入力します。') }}
+        {% if envServiceAccountPath %}
+          <p>環境変数 GOOGLE_AGENT_SEARCH_SERVICE_ACCOUNT_PATH の値を使っています。ここに入力した値は使われません。</p>
+        {% endif %}
+        <input id="google_agent_search_service_account_path" type="text" name="google_agent_search_service_account_path" value="{{ config.get('google_agent_search_service_account_path') }}" placeholder="/home/example/private/service-account.json" class="acms-admin-form-width-large" />
+        <input type="hidden" name="config[]" value="google_agent_search_service_account_path" />
+      {{ form.row_end() }}
+    </div>
+  </section>
+
+  <section>
+    <h2 class="acms-admin-admin-title2">検索の設定</h2>
+    <div class="acms-admin-stack acms-admin-flex-column acms-admin-align-items-stretch" style="--acms-admin-stack-spacing: 1rem;">
+
+      {{ form.row_start('google_agent_search_page_size', '1ページの件数', '既定は 10 件。基本のインデックスは最大 25 件、Advanced website indexing は最大 50 件') }}
+        <input id="google_agent_search_page_size" type="number" min="1" max="50" name="google_agent_search_page_size" value="{{ config.get('google_agent_search_page_size') }}" placeholder="10" class="acms-admin-form-width-mini" />
+        <input type="hidden" name="config[]" value="google_agent_search_page_size" />
+        <input type="hidden" name="google_agent_search_page_size:validator#digits" value="true" id="validator-google_agent_search_page_size-digits" />
+        <input type="hidden" name="google_agent_search_page_size:validator#min" value="1" id="validator-google_agent_search_page_size-min" />
+        <input type="hidden" name="google_agent_search_page_size:validator#max" value="50" id="validator-google_agent_search_page_size-max" />
+        <div role="alert" aria-live="assertive">
+          {{ form.error(config, 'google_agent_search_page_size', 'digits', '数字で入力してください。') }}
+          {{ form.error(config, 'google_agent_search_page_size', 'min', '1 以上で入力してください。') }}
+          {{ form.error(config, 'google_agent_search_page_size', 'max', '50 以下で入力してください。') }}
+        </div>
+      {{ form.row_end() }}
+
+      {{ form.row_start('google_agent_search_max_pages', '最大ページ数', 'ページャーに出すページの上限。既定は 10') }}
+        <input id="google_agent_search_max_pages" type="number" min="1" max="100" name="google_agent_search_max_pages" value="{{ config.get('google_agent_search_max_pages') }}" placeholder="10" class="acms-admin-form-width-mini" />
+        <input type="hidden" name="config[]" value="google_agent_search_max_pages" />
+        <input type="hidden" name="google_agent_search_max_pages:validator#digits" value="true" id="validator-google_agent_search_max_pages-digits" />
+        <input type="hidden" name="google_agent_search_max_pages:validator#min" value="1" id="validator-google_agent_search_max_pages-min" />
+        <input type="hidden" name="google_agent_search_max_pages:validator#max" value="100" id="validator-google_agent_search_max_pages-max" />
+        <div role="alert" aria-live="assertive">
+          {{ form.error(config, 'google_agent_search_max_pages', 'digits', '数字で入力してください。') }}
+          {{ form.error(config, 'google_agent_search_max_pages', 'min', '1 以上で入力してください。') }}
+          {{ form.error(config, 'google_agent_search_max_pages', 'max', '100 以下で入力してください。') }}
+        </div>
+      {{ form.row_end() }}
+
+      {{ form.row_start('google_agent_search_spell_correction', 'スペル訂正', '自動適用は訂正後のキーワードで検索します。提案のみは元のキーワードで検索し、訂正案を出します。') }}
+        <select id="google_agent_search_spell_correction" name="google_agent_search_spell_correction" class="acms-admin-form-width-medium">
+          <option value="auto" {{ config.selected('google_agent_search_spell_correction', 'auto') }}>自動適用</option>
+          <option value="suggestion" {{ config.selected('google_agent_search_spell_correction', 'suggestion') }}>提案のみ</option>
+          <option value="off" {{ config.selected('google_agent_search_spell_correction', 'off') }}>無効</option>
+        </select>
+        <input type="hidden" name="config[]" value="google_agent_search_spell_correction" />
+        <input type="hidden" name="google_agent_search_spell_correction:validator#in" value="auto,suggestion,off" id="validator-google_agent_search_spell_correction-in" />
+      {{ form.row_end() }}
+
+      {{ form.row_start('google_agent_search_safe_search', 'SafeSearch', 'アダルトコンテンツを結果から除きます') }}
+        <input type="hidden" name="google_agent_search_safe_search" value="off" />
+        <div class="acms-admin-form-checkbox">
+          <input type="checkbox" name="google_agent_search_safe_search" value="on" {{ config.checked('google_agent_search_safe_search', 'on') }} id="google_agent_search_safe_search" />
+          <label for="google_agent_search_safe_search"><i class="acms-admin-ico-checkbox"></i>有効にする</label>
+        </div>
+        <input type="hidden" name="config[]" value="google_agent_search_safe_search" />
+      {{ form.row_end() }}
+
+      {{ form.row_start('google_agent_search_country_code', '国コード', '任意。英字2文字（例: jp）') }}
+        <input id="google_agent_search_country_code" type="text" maxlength="2" name="google_agent_search_country_code" value="{{ config.get('google_agent_search_country_code') }}" placeholder="jp" class="acms-admin-form-width-mini" />
+        <input type="hidden" name="config[]" value="google_agent_search_country_code" />
+        <input type="hidden" name="google_agent_search_country_code:validator#regex" value="^[A-Za-z][A-Za-z]$" id="validator-google_agent_search_country_code-regex" />
+        <div role="alert" aria-live="assertive">
+          {{ form.error(config, 'google_agent_search_country_code', 'regex', '英字2文字で入力してください。') }}
+        </div>
+      {{ form.row_end() }}
+    </div>
+  </section>
+
+  <section>
+    <h2 class="acms-admin-admin-title2">通信とキャッシュ</h2>
+    <div class="acms-admin-stack acms-admin-flex-column acms-admin-align-items-stretch" style="--acms-admin-stack-spacing: 1rem;">
+
+      {{ form.row_start('google_agent_search_cache_ttl', 'キャッシュ（秒）', '同じ検索の結果を保存する秒数。0 で保存しません。クエリの料金とクォータを節約できます。上限超過のときは、期限切れの結果を代わりに表示します。') }}
+        <input id="google_agent_search_cache_ttl" type="number" min="0" max="86400" name="google_agent_search_cache_ttl" value="{{ config.get('google_agent_search_cache_ttl') }}" placeholder="0" class="acms-admin-form-width-mini" />
+        <input type="hidden" name="config[]" value="google_agent_search_cache_ttl" />
+        <input type="hidden" name="google_agent_search_cache_ttl:validator#digits" value="true" id="validator-google_agent_search_cache_ttl-digits" />
+        <input type="hidden" name="google_agent_search_cache_ttl:validator#max" value="86400" id="validator-google_agent_search_cache_ttl-max" />
+        <div role="alert" aria-live="assertive">
+          {{ form.error(config, 'google_agent_search_cache_ttl', 'digits', '数字で入力してください。') }}
+          {{ form.error(config, 'google_agent_search_cache_ttl', 'max', '86400 以下で入力してください。') }}
+        </div>
+      {{ form.row_end() }}
+
+      {{ form.row_start('google_agent_search_timeout', 'タイムアウト（秒）', 'Google への問い合わせを待つ秒数。既定は 10') }}
+        <input id="google_agent_search_timeout" type="number" min="1" max="60" name="google_agent_search_timeout" value="{{ config.get('google_agent_search_timeout') }}" placeholder="10" class="acms-admin-form-width-mini" />
+        <input type="hidden" name="config[]" value="google_agent_search_timeout" />
+        <input type="hidden" name="google_agent_search_timeout:validator#digits" value="true" id="validator-google_agent_search_timeout-digits" />
+        <input type="hidden" name="google_agent_search_timeout:validator#min" value="1" id="validator-google_agent_search_timeout-min" />
+        <input type="hidden" name="google_agent_search_timeout:validator#max" value="60" id="validator-google_agent_search_timeout-max" />
+        <div role="alert" aria-live="assertive">
+          {{ form.error(config, 'google_agent_search_timeout', 'digits', '数字で入力してください。') }}
+          {{ form.error(config, 'google_agent_search_timeout', 'min', '1 以上で入力してください。') }}
+          {{ form.error(config, 'google_agent_search_timeout', 'max', '60 以下で入力してください。') }}
+        </div>
+      {{ form.row_end() }}
+    </div>
+  </section>
+</form>
