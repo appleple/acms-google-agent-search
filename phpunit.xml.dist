@@ -10,9 +10,7 @@
     <testsuite name="Unit">
       <directory>tests/phpunit/Unit</directory>
     </testsuite>
-    <testsuite name="Integration">
-      <directory>tests/phpunit/Integration</directory>
-    </testsuite>
+    <!-- 独自テーブルを持たないため Integration（DB を使うテスト）のスイートは置かない。空のディレクトリは git に載らず、CI で「ディレクトリが無い」として失敗するため -->
   </testsuites>
   <source>
     <include>
