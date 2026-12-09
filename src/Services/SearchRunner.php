@@ -28,10 +28,10 @@ final class SearchRunner
     /**
      * @return SearchVars テンプレートに渡す変数
      */
-    public static function run(int $blogId, string $keyword, string $start): array
+    public static function run(int $blogId, ?int $moduleId, string $keyword, string $start): array
     {
         try {
-            $settings = self::settings($blogId);
+            $settings = self::settings($blogId, $moduleId);
             $query = SearchQuery::fromInput($keyword, $start, self::pseudoId());
             $cache = new CoreResultCache();
             $now = static fn (): int => time();
@@ -52,15 +52,20 @@ final class SearchRunner
     }
 
     /**
-     * プラグインの設定ページで保存した値を読む。
+     * プラグインの設定ページで保存した値を読み、モジュール ID の設定（モジュールの編集画面の「表示設定」）を重ねる。
      *
      * Why not config(): ブログにコンフィグセットが割り当てられていると、config() はコンフィグセットの値を返し、
      * 設定ページ（ブログのコンフィグ）に保存した値が読めないため。
      */
-    public static function settings(int $blogId): Settings
+    public static function settings(int $blogId, ?int $moduleId = null): Settings
     {
         $config = \Config::loadDefaultField();
         $config->overload(\Config::loadBlogConfig($blogId));
+        $read = static fn (string $key): string => $config->get($key);
+        if ($moduleId !== null && $moduleId > 0) {
+            $moduleConfig = \Config::loadModuleConfig($moduleId, defined('RID') ? RID : null);
+            $read = Settings::overlayModuleConfig($read, static fn (string $key): string => $moduleConfig->get($key));
+        }
 
         $env = [];
         foreach ([Settings::ENV_API_KEY, Settings::ENV_SERVICE_ACCOUNT_PATH] as $name) {
@@ -72,7 +77,7 @@ final class SearchRunner
             }
         }
 
-        return Settings::fromConfig(static fn (string $key): string => $config->get($key), $env);
+        return Settings::fromConfig($read, $env);
     }
 
     /**

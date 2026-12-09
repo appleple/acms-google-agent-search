@@ -21,6 +21,22 @@ final class Settings
     public const ENV_API_KEY = 'GOOGLE_AGENT_SEARCH_API_KEY';
     public const ENV_SERVICE_ACCOUNT_PATH = 'GOOGLE_AGENT_SEARCH_SERVICE_ACCOUNT_PATH';
 
+    /**
+     * モジュール ID ごとに変えられる設定（接頭辞を除いた名前）。設置する場所ごとに変えたくなる検索の条件だけにする。
+     *
+     * Why not 全項目: 認証情報・プロジェクト・接続先はブログで一つに決まり、モジュールごとに変えると
+     * 秘密情報の置き場所が散らばるうえ、どの設定で動いているかを管理画面で追えなくなるため。
+     */
+    public const MODULE_OVERRIDABLE = [
+        'engine_id',
+        'serving_config',
+        'page_size',
+        'max_pages',
+        'spell_correction',
+        'safe_search',
+        'country_code',
+    ];
+
     private const IDENTIFIER_PATTERN = '/\A[A-Za-z0-9_-]+\z/';
 
     /**
@@ -79,6 +95,30 @@ final class Settings
             timeout: (float) self::intInRange($get('timeout'), 10, 1, 60, false),
             maxPages: self::intInRange($get('max_pages'), 10, 1, 100, true),
         );
+    }
+
+    /**
+     * ブログのコンフィグにモジュール ID のコンフィグを重ねる。上書きするのは MODULE_OVERRIDABLE の項目のうち、
+     * モジュール側が空でないものだけ（空は「ブログの設定に従う」の意味）。
+     *
+     * @param callable(string): string $blog
+     * @param callable(string): string $module
+     * @return \Closure(string): string
+     */
+    public static function overlayModuleConfig(callable $blog, callable $module): \Closure
+    {
+        $overridable = array_map(static fn (string $name): string => self::CONFIG_PREFIX . $name, self::MODULE_OVERRIDABLE);
+
+        return static function (string $key) use ($blog, $module, $overridable): string {
+            if (in_array($key, $overridable, true)) {
+                $value = $module($key);
+                if (trim($value) !== '') {
+                    return $value;
+                }
+            }
+
+            return $blog($key);
+        };
     }
 
     /**

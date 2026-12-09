@@ -1,0 +1,100 @@
+<h3 class="acms-admin-admin-title2">Google Agent Search</h3>
+<p class="acms-admin-text-info">空欄の項目は、拡張アプリの Google Agent Search の設定ページの値を使います。認証情報とプロジェクトは設定ページでだけ設定できます。</p>
+<table class="adminTable acms-admin-table-admin-edit">
+  <tr>
+    <th><label for="google_agent_search_engine_id">アプリ ID</label><i class="acms-admin-icon-tooltip js-acms-tooltip-hover" data-acms-tooltip="このモジュールで使う AI Applications のアプリ（エンジン）の ID。同じプロジェクト・ロケーションのアプリに限ります。"></i></th>
+    <td>
+      <input id="google_agent_search_engine_id" type="text" name="google_agent_search_engine_id" value="{google_agent_search_engine_id}" class="acms-admin-form-width-medium" />
+      <input type="hidden" name="config[]" value="google_agent_search_engine_id" />
+      <input type="hidden" name="google_agent_search_engine_id:validator#regex" value="^[A-Za-z0-9_-]*$" id="validator-google_agent_search_engine_id-regex" />
+      <div role="alert" aria-live="assertive">
+        <div data-validator-label="validator-google_agent_search_engine_id-regex" class="validator-result-{google_agent_search_engine_id:validator#regex}">
+          <p class="error-text"><span class="acms-admin-icon acms-admin-icon-attention" aria-hidden="true"></span>英数字・ハイフン・アンダースコアで入力してください。</p>
+        </div>
+      </div>
+    </td>
+  </tr>
+  <tr>
+    <th><label for="google_agent_search_serving_config">serving config</label></th>
+    <td>
+      <input id="google_agent_search_serving_config" type="text" name="google_agent_search_serving_config" value="{google_agent_search_serving_config}" class="acms-admin-form-width-medium" />
+      <input type="hidden" name="config[]" value="google_agent_search_serving_config" />
+      <input type="hidden" name="google_agent_search_serving_config:validator#regex" value="^[A-Za-z0-9_-]*$" id="validator-google_agent_search_serving_config-regex" />
+      <div role="alert" aria-live="assertive">
+        <div data-validator-label="validator-google_agent_search_serving_config-regex" class="validator-result-{google_agent_search_serving_config:validator#regex}">
+          <p class="error-text"><span class="acms-admin-icon acms-admin-icon-attention" aria-hidden="true"></span>英数字・ハイフン・アンダースコアで入力してください。</p>
+        </div>
+      </div>
+    </td>
+  </tr>
+  <tr>
+    <th><label for="google_agent_search_page_size">1ページの件数</label><i class="acms-admin-icon-tooltip js-acms-tooltip-hover" data-acms-tooltip="1〜50。基本のインデックスは最大 25 件です。"></i></th>
+    <td>
+      <input id="google_agent_search_page_size" type="number" min="1" max="50" name="google_agent_search_page_size" value="{google_agent_search_page_size}" class="acms-admin-form-width-mini" />
+      <input type="hidden" name="config[]" value="google_agent_search_page_size" />
+      <input type="hidden" name="google_agent_search_page_size:validator#digits" value="true" id="validator-google_agent_search_page_size-digits" />
+      <input type="hidden" name="google_agent_search_page_size:validator#max" value="50" id="validator-google_agent_search_page_size-max" />
+      <div role="alert" aria-live="assertive">
+        <div data-validator-label="validator-google_agent_search_page_size-digits" class="validator-result-{google_agent_search_page_size:validator#digits}">
+          <p class="error-text"><span class="acms-admin-icon acms-admin-icon-attention" aria-hidden="true"></span>数字で入力してください。</p>
+        </div>
+        <div data-validator-label="validator-google_agent_search_page_size-max" class="validator-result-{google_agent_search_page_size:validator#max}">
+          <p class="error-text"><span class="acms-admin-icon acms-admin-icon-attention" aria-hidden="true"></span>50 以下で入力してください。</p>
+        </div>
+      </div>
+    </td>
+  </tr>
+  <tr>
+    <th><label for="google_agent_search_max_pages">最大ページ数</label><i class="acms-admin-icon-tooltip js-acms-tooltip-hover" data-acms-tooltip="ページャーに出すページの上限（1〜100）"></i></th>
+    <td>
+      <input id="google_agent_search_max_pages" type="number" min="1" max="100" name="google_agent_search_max_pages" value="{google_agent_search_max_pages}" class="acms-admin-form-width-mini" />
+      <input type="hidden" name="config[]" value="google_agent_search_max_pages" />
+      <input type="hidden" name="google_agent_search_max_pages:validator#digits" value="true" id="validator-google_agent_search_max_pages-digits" />
+      <input type="hidden" name="google_agent_search_max_pages:validator#max" value="100" id="validator-google_agent_search_max_pages-max" />
+      <div role="alert" aria-live="assertive">
+        <div data-validator-label="validator-google_agent_search_max_pages-digits" class="validator-result-{google_agent_search_max_pages:validator#digits}">
+          <p class="error-text"><span class="acms-admin-icon acms-admin-icon-attention" aria-hidden="true"></span>数字で入力してください。</p>
+        </div>
+        <div data-validator-label="validator-google_agent_search_max_pages-max" class="validator-result-{google_agent_search_max_pages:validator#max}">
+          <p class="error-text"><span class="acms-admin-icon acms-admin-icon-attention" aria-hidden="true"></span>100 以下で入力してください。</p>
+        </div>
+      </div>
+    </td>
+  </tr>
+  <tr>
+    <th><label for="google_agent_search_spell_correction">スペル訂正</label></th>
+    <td>
+      <select id="google_agent_search_spell_correction" name="google_agent_search_spell_correction">
+        <option value="">ブログの設定に従う</option>
+        <option value="auto" {google_agent_search_spell_correction:selected#auto}>自動適用</option>
+        <option value="suggestion" {google_agent_search_spell_correction:selected#suggestion}>提案のみ</option>
+        <option value="off" {google_agent_search_spell_correction:selected#off}>無効</option>
+      </select>
+      <input type="hidden" name="config[]" value="google_agent_search_spell_correction" />
+    </td>
+  </tr>
+  <tr>
+    <th><label for="google_agent_search_safe_search">SafeSearch</label></th>
+    <td>
+      <select id="google_agent_search_safe_search" name="google_agent_search_safe_search">
+        <option value="">ブログの設定に従う</option>
+        <option value="on" {google_agent_search_safe_search:selected#on}>有効</option>
+        <option value="off" {google_agent_search_safe_search:selected#off}>無効</option>
+      </select>
+      <input type="hidden" name="config[]" value="google_agent_search_safe_search" />
+    </td>
+  </tr>
+  <tr>
+    <th><label for="google_agent_search_country_code">国コード</label><i class="acms-admin-icon-tooltip js-acms-tooltip-hover" data-acms-tooltip="英字2文字（例: jp）"></i></th>
+    <td>
+      <input id="google_agent_search_country_code" type="text" maxlength="2" name="google_agent_search_country_code" value="{google_agent_search_country_code}" class="acms-admin-form-width-mini" />
+      <input type="hidden" name="config[]" value="google_agent_search_country_code" />
+      <input type="hidden" name="google_agent_search_country_code:validator#regex" value="^([A-Za-z][A-Za-z])?$" id="validator-google_agent_search_country_code-regex" />
+      <div role="alert" aria-live="assertive">
+        <div data-validator-label="validator-google_agent_search_country_code-regex" class="validator-result-{google_agent_search_country_code:validator#regex}">
+          <p class="error-text"><span class="acms-admin-icon acms-admin-icon-attention" aria-hidden="true"></span>英字2文字で入力してください。</p>
+        </div>
+      </div>
+    </td>
+  </tr>
+</table>

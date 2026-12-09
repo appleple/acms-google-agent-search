@@ -27,6 +27,7 @@ class GoogleAgentSearch extends Base
     {
         return SearchRunner::run(
             BID,
+            $this->mid,
             $this->keyword,
             $this->Get->get('start')
         );

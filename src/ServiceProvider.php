@@ -61,6 +61,11 @@ class ServiceProvider extends ACMS_App
 
         $inject = InjectTemplate::singleton();
         $inject->add('admin-module-select', PLUGIN_DIR . 'GoogleAgentSearch/template/module-select.html');
+        // モジュール ID ごとの設定（モジュールの編集画面の「表示設定」）。空欄の項目はブログの設定に従う。
+        // Why not チェックボックス: 未チェックが「ブログの設定に従う」と「無効」のどちらか区別できないため、選択肢で持つ。
+        foreach (['GoogleAgentSearch', 'V2_GoogleAgentSearch'] as $moduleName) {
+            $inject->add('admin-module-config-' . $moduleName, PLUGIN_DIR . 'GoogleAgentSearch/template/module-config.html');
+        }
 
         // 設定ページは自分の画面のときだけ、管理者にだけ差し込む（差し込んだテンプレートの描画では権限が確かめられないため）。
         if (defined('ADMIN') && ADMIN === 'app_' . $this->menu && sessionWithAdministration()) {

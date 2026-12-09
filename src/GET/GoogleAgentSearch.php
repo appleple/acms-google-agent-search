@@ -34,6 +34,7 @@ class GoogleAgentSearch extends ACMS_GET
 
         $vars = SearchRunner::run(
             BID,
+            $this->mid,
             $this->keyword,
             $this->Get->get('start')
         );
