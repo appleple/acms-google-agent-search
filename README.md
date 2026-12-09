@@ -107,7 +107,7 @@ API キーとサービスアカウントキーのパスは、管理画面に保�
 <!-- END searchInformation -->
 
 <!-- BEGIN notFound -->
-<p>「{keyword}」に一致するページは見つかりませんでした。</p>
+<p>「{searchTerms}」に一致するページは見つかりませんでした。</p>
 <!-- END notFound -->
 
 <!-- BEGIN items:loop -->
@@ -145,6 +145,7 @@ API キーとサービスアカウントキーのパスは、管理画面に保�
 
 - 画像は `pagemap` をたどらなくても `{image}`（og:image、無ければ cse_image）で取れます。`pagemap` も返った場合はそのまま出します。
 - `htmlTitle` / `htmlSnippet` / `htmlFormattedUrl` は `<b>` と `<br>` 以外のタグを取り除いた HTML なので、`[raw]` で出力してかまいません。
+- ブロックの中に、ルートにある変数（`{keyword}` / `{searchStatus}`）を書かないでください。標準テンプレートのエンジンは、ルートで値が決まった変数を含むブロックを、そのブロックが出力対象でなくても表示します。`notFound` の中では `{searchTerms}` を使います（ブロックの外なら `%{KEYWORD}` も使えます）。
 - 真偽値（`isCurrent` / `isApplied` / `isStale`）は、標準テンプレートでは真が `1`、偽が空文字で出ます。条件は `[{isCurrent}/nem]` のように書きます。
 - 複数ワードを URL エンコードするための `API_KEYWORD` の Hook は不要です（キーワードは JSON の本文で送るため）。
 
@@ -182,7 +183,7 @@ API キーとサービスアカウントキーのパスは、管理画面に保�
 | `error.code` | 失敗の種類（下表） |
 | `isStale` | 上限超過のため古いキャッシュを返したとき `true` |
 | `items[]` | `index` / `title` / `htmlTitle` / `link` / `displayLink` / `formattedUrl` / `htmlFormattedUrl` / `snippet` / `htmlSnippet` / `image` / `pagemap` |
-| `notFound.keyword` | 0 件のときだけ出る |
+| `notFound.searchTerms` | 0 件のときだけ出る（中身は検索キーワード） |
 | `searchInformation` | `totalResults` / `formattedTotalResults`（Google の推定値） |
 | `queries.request[]` | `searchTerms` / `startIndex` / `count` / `totalResults` |
 | `queries.previousPage[]` / `queries.nextPage[]` | `startIndex` / `count`。前後のページがあるときだけ出る |

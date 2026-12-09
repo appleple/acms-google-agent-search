@@ -34,7 +34,7 @@ namespace Acms\Plugins\GoogleAgentSearch\Services;
  *     error?: array{code: string},
  *     isStale?: bool,
  *     items?: list<SearchItem>,
- *     notFound?: array{keyword: string},
+ *     notFound?: array{searchTerms: string},
  *     searchInformation?: array{totalResults: string, formattedTotalResults: string},
  *     queries?: SearchQueries,
  *     pager?: array{pages: list<array{page: int, startIndex: int, isCurrent: bool}>},

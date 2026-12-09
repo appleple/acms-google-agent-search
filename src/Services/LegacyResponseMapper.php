@@ -38,7 +38,10 @@ final class LegacyResponseMapper
         ];
 
         if ($items === []) {
-            $vars['notFound'] = ['keyword' => $query->keyword];
+            // Why not keyword: 標準テンプレートのエンジンは、ルートで解決した変数を含むブロックを、
+            // そのブロックを出していなくても表示する。ルートにある keyword を中に書くと、結果があっても
+            // notFound が出てしまうため、ルートに無い名前（旧 CSE の queries.request と同じ searchTerms）にする。
+            $vars['notFound'] = ['searchTerms' => $query->keyword];
         } else {
             $vars['items'] = $items;
             $vars['pager'] = ['pages' => $this->pages($query, $settings, $totalSize, $hasNextToken)];

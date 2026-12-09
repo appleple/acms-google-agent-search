@@ -209,7 +209,7 @@ final class LegacyResponseMapperTest extends TestCase
 
         $this->assertSame('empty', $vars['searchStatus']);
         $this->assertArrayNotHasKey('items', $vars);
-        $this->assertSame(['keyword' => 'cms'], $vars['notFound'] ?? null);
+        $this->assertSame(['searchTerms' => 'cms'], $vars['notFound'] ?? null);
     }
 
     #[Test]
