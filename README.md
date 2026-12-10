@@ -1,8 +1,8 @@
 # Google Agent Search
 
-Google の Agent Search（旧 Vertex AI Search / Discovery Engine API）でサイト内検索をする a-blog cms の拡張アプリです。
+Google の Agent Search（旧 Vertex AI Search / Discovery Engine API）を使って、a-blog cms でサイト内検索をします。
 
-Google Custom Search JSON API（Json_2Tpl で使っていたもの）は **2027-01-01 に終了**します。この拡張アプリは、検索結果を旧 Custom Search JSON API と同じ変数名で出すので、既存の検索テンプレートはモジュール名の差し替えを中心に移行できます。
+Google Custom Search JSON API（Json_2Tpl で使っていたもの）は **2027-01-01 に終了**します。検索結果は旧 Custom Search JSON API と同じ変数名で出すので、既存の検索テンプレートはモジュール名の差し替えを中心に移行できます。
 
 ## 動作環境
 
@@ -35,7 +35,7 @@ Google Custom Search JSON API（Json_2Tpl で使っていたもの）は **2027-
 3. API キーを作ります。
    - アプリケーションの制限: **リファラー制限は付けない**（ブラウザのプライバシー設定でリファラーが送られないことがあるため）。代わりに **IP アドレス制限**（Web サーバーの IP）を付けます
    - API の制限: `discoveryengine.googleapis.com` だけに絞ります
-4. a-blog cms にこの拡張アプリをインストールし、使うブログで有効にします。
+4. a-blog cms の管理画面で Google Agent Search をインストールし、使うブログで有効にします。
 5. 管理画面の「Google Agent Search」の設定ページで、プロジェクト ID・アプリ（エンジン）ID・API キーを入力して保存します。
 6. 検索テンプレートのモジュール名を差し替えます（「テンプレートの移行」を参照）。
 
@@ -61,7 +61,7 @@ API キーとサービスアカウントキーのパスは、管理画面に保�
 
 ## 設定項目
 
-接続先と認証情報は拡張アプリの設定ページ（ブログごと）で、検索結果の表示の条件はモジュール ID の編集画面の「表示設定」で設定します。同じ項目を二か所には置きません。
+接続先と認証情報は Google Agent Search の設定ページ（ブログごと）で、検索結果の表示の条件はモジュール ID の編集画面の「表示設定」で設定します。同じ項目を二か所には置きません。
 
 ### 設定ページ（ブログごと）
 
@@ -218,7 +218,7 @@ API キーとサービスアカウントキーのパスは、管理画面に保�
 | `http_error` | 上記以外の HTTP エラー |
 | `network_error` | 接続できない・タイムアウト |
 | `invalid_response` | Google の応答を読めない |
-| `unexpected_error` | 拡張アプリ内の想定外のエラー |
+| `unexpected_error` | 処理中の想定外のエラー |
 
 失敗は監査ログに記録します（`quota_exceeded` は NOTICE、それ以外は WARNING）。同じブログ・同じ種類の失敗は 10 分に 1 件だけ記録し、通知メールが大量に送られないようにしています。
 
@@ -244,7 +244,7 @@ API キーとサービスアカウントキーのパスは、管理画面に保�
 
 ## 開発
 
-`src/` が拡張アプリの本体で、`extension/plugins/GoogleAgentSearch/` に置きます（同梱の `docker-compose.yml` はマウントしています）。
+`src/` が本体で、`extension/plugins/GoogleAgentSearch/` に置きます（同梱の `docker-compose.yml` はマウントしています）。
 
 ```
 src/
