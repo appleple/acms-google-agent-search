@@ -48,7 +48,7 @@ class ServiceProvider extends ACMS_App
     /**
      * @var string
      */
-    public $desc = 'Google の Agent Search（旧 Vertex AI Search）でサイト内検索をします。Custom Search JSON API の後継です。';
+    public $desc = 'Google の Agent Search（旧 Vertex AI Search）でサイト内検索をします。';
 
     /**
      * @return void
@@ -64,6 +64,15 @@ class ServiceProvider extends ACMS_App
         // 表示の条件はモジュール ID の設定（モジュールの編集画面の「表示設定」）で決める。空欄の項目はデフォルト値になる。
         foreach (['GoogleAgentSearch', 'V2_GoogleAgentSearch'] as $moduleName) {
             $inject->add('admin-module-config-' . $moduleName, PLUGIN_DIR . 'GoogleAgentSearch/template/module-config.html');
+        }
+
+        // モジュール ID の編集画面では、使う引数（キーワードだけ）を本体の引数ガイダンスに登録する JS を読み込む。
+        // Why not admin-module-config-*: 「表示設定」タブは新規作成の画面に出ないため（本体の admin/module/edit.html）。
+        if (defined('ADMIN') && ADMIN === 'module_edit') {
+            $scriptUrl = '/' . DIR_OFFSET . ltrim(PLUGIN_DIR, '/') . 'GoogleAgentSearch/assets/module-edit.js?v=' . rawurlencode($this->version);
+            $inject->add('admin-main', static function () use ($scriptUrl): string {
+                return '<script src="' . htmlspecialchars($scriptUrl, ENT_QUOTES, 'UTF-8') . '" defer></script>';
+            });
         }
 
         // 設定ページは自分の画面のときだけ、管理者にだけ差し込む（差し込んだテンプレートの描画では権限が確かめられないため）。
