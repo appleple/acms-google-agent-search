@@ -28,7 +28,7 @@ Google Custom Search JSON API（Json_2Tpl で使っていたもの）は **2027-
 
 1. Google Cloud プロジェクトを用意し、AI Applications でアプリを作ります。
    - アプリタイプ: 検索
-   - Enterprise edition features: オン
+   - Enterprise edition features: オン（ウェブサイトの検索に必須。オフのままだと `failed_precondition` になります。あとからオンにした場合、反映まで数分かかり、その間は成功と失敗が交互に起きることがあります）
    - Generative Responses: オフ
    - 場所: global
 2. データストアを「Website Content」で作り、Advanced website indexing を**オフ**にして自サイトの URL を登録します。
@@ -61,7 +61,11 @@ API キーとサービスアカウントキーのパスは、管理画面に保�
 
 ## 設定項目
 
-設定はブログごとに保存します（コンフィグセットの割り当てに関係なく、設定ページの値を使います）。
+接続先と認証情報は拡張アプリの設定ページ（ブログごと）で、検索結果の表示の条件はモジュール ID の編集画面の「表示設定」で設定します。同じ項目を二か所には置きません。
+
+### 設定ページ（ブログごと）
+
+コンフィグセットの割り当てに関係なく、設定ページの値を使います。
 
 | 項目 | キー | 既定値 | 説明 |
 | --- | --- | --- | --- |
@@ -72,23 +76,22 @@ API キーとサービスアカウントキーのパスは、管理画面に保�
 | サービング設定 | `google_agent_search_serving_config` | `default_search` | |
 | API キー | `google_agent_search_api_key` | | lite で必須 |
 | サービスアカウントキーのパス | `google_agent_search_service_account_path` | | standard で必須 |
+| キャッシュ時間（秒） | `google_agent_search_cache_ttl` | `0` | 0〜86400。0 はキャッシュしない |
+| タイムアウト（秒） | `google_agent_search_timeout` | `10` | 1〜60 |
+
+### モジュール ID の「表示設定」
+
+空欄の項目は既定値になります。モジュール ID を付けずに置いたモジュール（id の無い `BEGIN_MODULE GoogleAgentSearch` や、id を渡さない `module('V2_GoogleAgentSearch')`）は、すべて既定値で検索します。条件を変えたいときはモジュール ID を作ります。ルールごとのモジュール ID の設定にも対応します。
+
+モジュール ID を作ったら、「条件設定」のキーワードを**グローバル**にします。ローカルのままだと、URL のキーワードではなくモジュール ID に固定したキーワード（空欄）で検索するため、何も表示されません。
+
+| 項目 | キー | 既定値 | 説明 |
+| --- | --- | --- | --- |
 | 1 ページの件数 | `google_agent_search_page_size` | `10` | 1〜50。Google の上限は基本インデックスで 25、Advanced で 50 |
 | 最大ページ数 | `google_agent_search_max_pages` | `10` | 1〜100。これより先のページへのリンクを出さない |
 | スペル訂正 | `google_agent_search_spell_correction` | `auto` | `auto`（訂正して検索）/ `suggestion`（提案のみ）/ `off` |
 | SafeSearch | `google_agent_search_safe_search` | `off` | `on` で有効 |
 | 国コード | `google_agent_search_country_code` | | 2 文字（例: `jp`） |
-| キャッシュ時間（秒） | `google_agent_search_cache_ttl` | `0` | 0〜86400。0 はキャッシュしない |
-| タイムアウト（秒） | `google_agent_search_timeout` | `10` | 1〜60 |
-
-### モジュール ID ごとの設定
-
-モジュール ID の編集画面の「表示設定」で、次の項目をモジュール ID ごとに上書きできます。空欄（選択肢は「ブログの設定に従う」）の項目は、設定ページの値を使います。ルールごとのモジュール ID の設定にも対応します。
-
-- アプリ（エンジン）ID・サービング設定（同じプロジェクト・ロケーションのアプリに限る）
-- 1 ページの件数・最大ページ数
-- スペル訂正・SafeSearch（`on` / `off`）・国コード
-
-接続方式・プロジェクト ID・ロケーション・認証情報・キャッシュ時間・タイムアウトは、設定ページでだけ設定できます。認証情報をモジュール ID ごとに持たせると、秘密情報の置き場所が散らばるためです。
 
 ## テンプレートの移行
 
@@ -234,10 +237,10 @@ API キーとサービスアカウントキーのパスは、管理画面に保�
 
 - **未実装**: エントリー保存時の再クロール通知（`recrawlUris`）、サマリー（AI の回答）表示、プロモート結果。
 - **未確認**（Google Cloud の認証情報を使った実機での確認が必要）:
-  - `pagemap` / og:image が基本インデックス・Advanced のそれぞれで返るか
-  - 深いページの `offset` の上限（最大ページ数の既定値 10 の妥当性）
+  - `pagemap` / og:image が Advanced website indexing で返るか（基本インデックスでは `pagemap.cse_thumbnail` が返ることを確認済み）
+  - 深いページの `offset` の上限（最大ページ数の既定値 10 の妥当性。2 ページ目の `offset` は確認済み）
   - `userPseudoId` を固定値にしたときの動作と品質への影響
-  - 実際の応答の項目名（`derivedStructData` の中身）が想定どおりか
+- **確認済み**（2026-12-10、standard モード・基本インデックス・developer.a-blogcms.jp）: 応答の項目名（`derivedStructData` の `title` / `htmlTitle` / `link` / `displayLink` / `snippets`）、件数、ページ送り、スペル訂正の提案、モジュール ID ごとの件数
 
 ## 開発
 

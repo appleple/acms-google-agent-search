@@ -52,7 +52,7 @@ final class SearchRunner
     }
 
     /**
-     * プラグインの設定ページで保存した値を読み、モジュール ID の設定（モジュールの編集画面の「表示設定」）を重ねる。
+     * 接続先と認証情報はプラグインの設定ページ、表示の条件はモジュール ID の設定（モジュールの編集画面の「表示設定」）から読む。
      *
      * Why not config(): ブログにコンフィグセットが割り当てられていると、config() はコンフィグセットの値を返し、
      * 設定ページ（ブログのコンフィグ）に保存した値が読めないため。
@@ -61,11 +61,13 @@ final class SearchRunner
     {
         $config = \Config::loadDefaultField();
         $config->overload(\Config::loadBlogConfig($blogId));
-        $read = static fn (string $key): string => $config->get($key);
-        if ($moduleId !== null && $moduleId > 0) {
-            $moduleConfig = \Config::loadModuleConfig($moduleId, defined('RID') ? RID : null);
-            $read = Settings::overlayModuleConfig($read, static fn (string $key): string => $moduleConfig->get($key));
-        }
+        $moduleConfig = $moduleId !== null && $moduleId > 0
+            ? \Config::loadModuleConfig($moduleId, defined('RID') ? RID : null)
+            : null;
+        $read = Settings::combineConfig(
+            static fn (string $key): string => $config->get($key),
+            static fn (string $key): string => $moduleConfig !== null ? $moduleConfig->get($key) : ''
+        );
 
         $env = [];
         foreach ([Settings::ENV_API_KEY, Settings::ENV_SERVICE_ACCOUNT_PATH] as $name) {

@@ -171,79 +171,71 @@ final class SettingsTest extends TestCase
             $this->settings($this->liteValues())->servingConfigName()
         );
     }
-    #[Test]
-    public function モジュール_ID_の設定は検索の条件だけを上書きする(): void
+    /**
+     * @param array<string, string> $blog
+     * @param array<string, string> $module
+     */
+    private function combined(array $blog, array $module): Settings
     {
-        $blog = $this->liteValues();
-        $module = [
-            'google_agent_search_engine_id' => 'module-engine',
-            'google_agent_search_serving_config' => 'module_config',
+        return Settings::fromConfig(
+            Settings::combineConfig(
+                static fn (string $key): string => $blog[$key] ?? '',
+                static fn (string $key): string => $module[$key] ?? ''
+            )
+        );
+    }
+
+    #[Test]
+    public function 表示の条件はモジュール_ID_の設定から読む(): void
+    {
+        $settings = $this->combined($this->liteValues(), [
             'google_agent_search_page_size' => '5',
             'google_agent_search_max_pages' => '3',
             'google_agent_search_spell_correction' => 'off',
             'google_agent_search_safe_search' => 'on',
             'google_agent_search_country_code' => 'us',
-            // 認証情報と接続先はブログの設定から変えられない
-            'google_agent_search_api_key' => 'module-key',
-            'google_agent_search_project_id' => 'module-project',
-            'google_agent_search_mode' => 'standard',
-            'google_agent_search_cache_ttl' => '600',
-        ];
+        ]);
 
-        $settings = Settings::fromConfig(
-            Settings::overlayModuleConfig(
-                static fn (string $key): string => $blog[$key] ?? '',
-                static fn (string $key): string => $module[$key] ?? ''
-            )
-        );
-
-        $this->assertSame('module-engine', $settings->engineId);
-        $this->assertSame('module_config', $settings->servingConfig);
         $this->assertSame(5, $settings->pageSize);
         $this->assertSame(3, $settings->maxPages);
         $this->assertSame(Settings::SPELL_OFF, $settings->spellCorrection);
         $this->assertTrue($settings->safeSearch);
         $this->assertSame('us', $settings->countryCode);
-        $this->assertSame('AIzaTEST', $settings->apiKey);
-        $this->assertSame('my-project', $settings->projectId);
-        $this->assertSame(Settings::MODE_LITE, $settings->mode);
-        $this->assertSame(0, $settings->cacheTtl);
     }
 
     #[Test]
-    public function モジュール_ID_の設定が空の項目はブログの設定を使う(): void
+    public function 表示の条件はブログの設定に保存されていても使わない(): void
     {
         $blog = $this->liteValues() + [
             'google_agent_search_page_size' => '20',
             'google_agent_search_safe_search' => 'on',
+            'google_agent_search_country_code' => 'jp',
         ];
-        $module = ['google_agent_search_page_size' => ' ', 'google_agent_search_safe_search' => ''];
 
-        $settings = Settings::fromConfig(
-            Settings::overlayModuleConfig(
-                static fn (string $key): string => $blog[$key] ?? '',
-                static fn (string $key): string => $module[$key] ?? ''
-            )
-        );
+        $settings = $this->combined($blog, []);
 
-        $this->assertSame('my-engine_1', $settings->engineId);
-        $this->assertSame(20, $settings->pageSize);
-        $this->assertTrue($settings->safeSearch);
+        $this->assertSame(10, $settings->pageSize);
+        $this->assertFalse($settings->safeSearch);
+        $this->assertSame('', $settings->countryCode);
     }
 
     #[Test]
-    public function モジュール_ID_でセーフサーチを外せる(): void
+    public function 接続先と認証情報はモジュール_ID_の設定から変えられない(): void
     {
-        $blog = $this->liteValues() + ['google_agent_search_safe_search' => 'on'];
-        $module = ['google_agent_search_safe_search' => 'off'];
+        $settings = $this->combined($this->liteValues(), [
+            'google_agent_search_engine_id' => 'module-engine',
+            'google_agent_search_serving_config' => 'module_config',
+            'google_agent_search_api_key' => 'module-key',
+            'google_agent_search_project_id' => 'module-project',
+            'google_agent_search_mode' => 'standard',
+            'google_agent_search_cache_ttl' => '600',
+        ]);
 
-        $settings = Settings::fromConfig(
-            Settings::overlayModuleConfig(
-                static fn (string $key): string => $blog[$key] ?? '',
-                static fn (string $key): string => $module[$key] ?? ''
-            )
-        );
-
-        $this->assertFalse($settings->safeSearch);
+        $this->assertSame('my-engine_1', $settings->engineId);
+        $this->assertSame('default_search', $settings->servingConfig);
+        $this->assertSame('AIzaTEST', $settings->apiKey);
+        $this->assertSame('my-project', $settings->projectId);
+        $this->assertSame(Settings::MODE_LITE, $settings->mode);
+        $this->assertSame(0, $settings->cacheTtl);
     }
 }

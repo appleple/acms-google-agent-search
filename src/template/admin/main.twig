@@ -67,6 +67,7 @@
     Google Cloud の AI Applications で作った検索アプリ（ウェブサイトのデータストア）を使って、サイト内検索の結果を表示します。
     テンプレートでは標準テンプレートの <code>GoogleAgentSearch</code> モジュール、または Twig の <code>module('V2_GoogleAgentSearch')</code> を使います。
   </p>
+  <p class="acms-admin-text-info">1ページの件数・最大ページ数・スペル訂正・SafeSearch・国コードは、モジュール ID の編集画面の「表示設定」で設定します。</p>
 
   <h3 class="acms-admin-admin-title2">検索アプリ</h3>
   <table class="adminTable acms-admin-table-admin-edit">
@@ -139,65 +140,6 @@
         {% endif %}
         <input id="google_agent_search_service_account_path" type="text" name="google_agent_search_service_account_path" value="{{ config.get('google_agent_search_service_account_path') }}" placeholder="/home/example/private/service-account.json" class="acms-admin-form-width-large" />
         <input type="hidden" name="config[]" value="google_agent_search_service_account_path" />
-      {{ form.row_end() }}
-  </table>
-
-  <h3 class="acms-admin-admin-title2">検索の設定</h3>
-  <p class="acms-admin-text-info">ここでの値はブログの既定値です。アプリ ID・serving config とこの見出しの項目は、モジュールの編集画面の「表示設定」でモジュール ID ごとに上書きできます。</p>
-  <table class="adminTable acms-admin-table-admin-edit">
-
-      {{ form.row_start('google_agent_search_page_size', '1ページの件数', '既定は 10 件。基本のインデックスは最大 25 件、Advanced website indexing は最大 50 件') }}
-        <input id="google_agent_search_page_size" type="number" min="1" max="50" name="google_agent_search_page_size" value="{{ config.get('google_agent_search_page_size') }}" placeholder="10" class="acms-admin-form-width-mini" />
-        <input type="hidden" name="config[]" value="google_agent_search_page_size" />
-        <input type="hidden" name="google_agent_search_page_size:validator#digits" value="true" id="validator-google_agent_search_page_size-digits" />
-        <input type="hidden" name="google_agent_search_page_size:validator#min" value="1" id="validator-google_agent_search_page_size-min" />
-        <input type="hidden" name="google_agent_search_page_size:validator#max" value="50" id="validator-google_agent_search_page_size-max" />
-        <div role="alert" aria-live="assertive">
-          {{ form.error(config, 'google_agent_search_page_size', 'digits', '数字で入力してください。') }}
-          {{ form.error(config, 'google_agent_search_page_size', 'min', '1 以上で入力してください。') }}
-          {{ form.error(config, 'google_agent_search_page_size', 'max', '50 以下で入力してください。') }}
-        </div>
-      {{ form.row_end() }}
-
-      {{ form.row_start('google_agent_search_max_pages', '最大ページ数', 'ページャーに出すページの上限。既定は 10') }}
-        <input id="google_agent_search_max_pages" type="number" min="1" max="100" name="google_agent_search_max_pages" value="{{ config.get('google_agent_search_max_pages') }}" placeholder="10" class="acms-admin-form-width-mini" />
-        <input type="hidden" name="config[]" value="google_agent_search_max_pages" />
-        <input type="hidden" name="google_agent_search_max_pages:validator#digits" value="true" id="validator-google_agent_search_max_pages-digits" />
-        <input type="hidden" name="google_agent_search_max_pages:validator#min" value="1" id="validator-google_agent_search_max_pages-min" />
-        <input type="hidden" name="google_agent_search_max_pages:validator#max" value="100" id="validator-google_agent_search_max_pages-max" />
-        <div role="alert" aria-live="assertive">
-          {{ form.error(config, 'google_agent_search_max_pages', 'digits', '数字で入力してください。') }}
-          {{ form.error(config, 'google_agent_search_max_pages', 'min', '1 以上で入力してください。') }}
-          {{ form.error(config, 'google_agent_search_max_pages', 'max', '100 以下で入力してください。') }}
-        </div>
-      {{ form.row_end() }}
-
-      {{ form.row_start('google_agent_search_spell_correction', 'スペル訂正', '自動適用は訂正後のキーワードで検索します。提案のみは元のキーワードで検索し、訂正案を出します。') }}
-        <select id="google_agent_search_spell_correction" name="google_agent_search_spell_correction" class="acms-admin-form-width-medium">
-          <option value="auto" {{ config.selected('google_agent_search_spell_correction', 'auto') }}>自動適用</option>
-          <option value="suggestion" {{ config.selected('google_agent_search_spell_correction', 'suggestion') }}>提案のみ</option>
-          <option value="off" {{ config.selected('google_agent_search_spell_correction', 'off') }}>無効</option>
-        </select>
-        <input type="hidden" name="config[]" value="google_agent_search_spell_correction" />
-        <input type="hidden" name="google_agent_search_spell_correction:validator#in" value="auto,suggestion,off" id="validator-google_agent_search_spell_correction-in" />
-      {{ form.row_end() }}
-
-      {{ form.row_start('google_agent_search_safe_search', 'SafeSearch', 'アダルトコンテンツを結果から除きます') }}
-        <input type="hidden" name="google_agent_search_safe_search" value="off" />
-        <div class="acms-admin-form-checkbox">
-          <input type="checkbox" name="google_agent_search_safe_search" value="on" {{ config.checked('google_agent_search_safe_search', 'on') }} id="google_agent_search_safe_search" />
-          <label for="google_agent_search_safe_search"><i class="acms-admin-ico-checkbox"></i>有効にする</label>
-        </div>
-        <input type="hidden" name="config[]" value="google_agent_search_safe_search" />
-      {{ form.row_end() }}
-
-      {{ form.row_start('google_agent_search_country_code', '国コード', '任意。英字2文字（例: jp）') }}
-        <input id="google_agent_search_country_code" type="text" maxlength="2" name="google_agent_search_country_code" value="{{ config.get('google_agent_search_country_code') }}" placeholder="jp" class="acms-admin-form-width-mini" />
-        <input type="hidden" name="config[]" value="google_agent_search_country_code" />
-        <input type="hidden" name="google_agent_search_country_code:validator#regex" value="^[A-Za-z][A-Za-z]$" id="validator-google_agent_search_country_code-regex" />
-        <div role="alert" aria-live="assertive">
-          {{ form.error(config, 'google_agent_search_country_code', 'regex', '英字2文字で入力してください。') }}
-        </div>
       {{ form.row_end() }}
   </table>
 

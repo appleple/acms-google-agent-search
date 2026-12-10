@@ -22,14 +22,13 @@ final class Settings
     public const ENV_SERVICE_ACCOUNT_PATH = 'GOOGLE_AGENT_SEARCH_SERVICE_ACCOUNT_PATH';
 
     /**
-     * モジュール ID ごとに変えられる設定（接頭辞を除いた名前）。設置する場所ごとに変えたくなる検索の条件だけにする。
+     * モジュール ID の設定で決める表示の条件（接頭辞を除いた名前）。それ以外はプラグインの設定ページ（ブログ）で決める。
      *
-     * Why not 全項目: 認証情報・プロジェクト・接続先はブログで一つに決まり、モジュールごとに変えると
-     * 秘密情報の置き場所が散らばるうえ、どの設定で動いているかを管理画面で追えなくなるため。
+     * Why not 両方で設定できるようにする: 同じ項目を二か所に持つと、どちらの値で動いているかを管理画面で追えなくなるため。
+     * Why not アプリ ID もモジュール ID で決める: アプリはプロジェクト・認証情報と組みで決まる接続先で、
+     * 設置場所ごとに変えたい表示の条件とは性質が違うため。
      */
-    public const MODULE_OVERRIDABLE = [
-        'engine_id',
-        'serving_config',
+    public const MODULE_KEYS = [
         'page_size',
         'max_pages',
         'spell_correction',
@@ -98,27 +97,18 @@ final class Settings
     }
 
     /**
-     * ブログのコンフィグにモジュール ID のコンフィグを重ねる。上書きするのは MODULE_OVERRIDABLE の項目のうち、
-     * モジュール側が空でないものだけ（空は「ブログの設定に従う」の意味）。
+     * 表示の条件（MODULE_KEYS）はモジュール ID のコンフィグから、それ以外はブログのコンフィグから読む。
+     * モジュール ID が無いときは、表示の条件に空を返す読み手を渡す（既定値になる）。
      *
      * @param callable(string): string $blog
      * @param callable(string): string $module
      * @return \Closure(string): string
      */
-    public static function overlayModuleConfig(callable $blog, callable $module): \Closure
+    public static function combineConfig(callable $blog, callable $module): \Closure
     {
-        $overridable = array_map(static fn (string $name): string => self::CONFIG_PREFIX . $name, self::MODULE_OVERRIDABLE);
+        $moduleKeys = array_map(static fn (string $name): string => self::CONFIG_PREFIX . $name, self::MODULE_KEYS);
 
-        return static function (string $key) use ($blog, $module, $overridable): string {
-            if (in_array($key, $overridable, true)) {
-                $value = $module($key);
-                if (trim($value) !== '') {
-                    return $value;
-                }
-            }
-
-            return $blog($key);
-        };
+        return static fn (string $key): string => in_array($key, $moduleKeys, true) ? $module($key) : $blog($key);
     }
 
     /**
