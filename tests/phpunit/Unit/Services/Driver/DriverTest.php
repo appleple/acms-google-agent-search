@@ -87,7 +87,10 @@ final class DriverTest extends TestCase
         yield '公開ウェブサイト以外のエンジン' => [400, '{"error":{"code":400,"status":"FAILED_PRECONDITION","message":"m"}}', SearchException::FAILED_PRECONDITION];
         yield 'クォータ超過（status）' => [429, '{"error":{"status":"RESOURCE_EXHAUSTED"}}', SearchException::QUOTA_EXCEEDED];
         yield 'クォータ超過（HTTP のみ）' => [429, 'Too Many Requests', SearchException::QUOTA_EXCEEDED];
-        yield 'キーの誤り' => [400, '{"error":{"status":"INVALID_ARGUMENT","message":"API key not valid"}}', SearchException::INVALID_ARGUMENT];
+        // 実際の searchLite の応答（不正なキー）。status は INVALID_ARGUMENT だが、reason でキーの失敗と分かる
+        yield 'キーの誤り' => [400, '{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"API_KEY_INVALID","domain":"googleapis.com","metadata":{"service":"discoveryengine.googleapis.com"}}]}}', SearchException::AUTH_ERROR];
+        yield 'キーの制限で拒否' => [403, '{"error":{"status":"PERMISSION_DENIED","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"API_KEY_SERVICE_BLOCKED"}]}}', SearchException::AUTH_ERROR];
+        yield 'キー以外の値の誤り' => [400, '{"error":{"status":"INVALID_ARGUMENT","message":"Invalid page size","details":[{"@type":"type.googleapis.com/google.rpc.BadRequest"}]}}', SearchException::INVALID_ARGUMENT];
         yield '権限不足' => [403, '{"error":{"status":"PERMISSION_DENIED"}}', SearchException::AUTH_ERROR];
         yield '認証失敗' => [401, '{"error":{"status":"UNAUTHENTICATED"}}', SearchException::AUTH_ERROR];
         yield 'エンジンが無い' => [404, '{"error":{"status":"NOT_FOUND"}}', SearchException::NOT_FOUND];
