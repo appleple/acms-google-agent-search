@@ -158,7 +158,7 @@
         </div>
       {{ form.row_end() }}
 
-      {{ form.row_start('google_agent_search_timeout', 'タイムアウト（秒）', 'Google への問い合わせを待つ秒数。既定は 10') }}
+      {{ form.row_start('google_agent_search_timeout', 'タイムアウト（秒）', 'Google への問い合わせを待つ秒数。デフォルトは 10') }}
         <input id="google_agent_search_timeout" type="number" min="1" max="60" name="google_agent_search_timeout" value="{{ config.get('google_agent_search_timeout') }}" placeholder="10" class="acms-admin-form-width-mini" />
         <input type="hidden" name="config[]" value="google_agent_search_timeout" />
         <input type="hidden" name="google_agent_search_timeout:validator#digits" value="true" id="validator-google_agent_search_timeout-digits" />

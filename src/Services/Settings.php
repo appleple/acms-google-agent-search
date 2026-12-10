@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Acms\Plugins\GoogleAgentSearch\Services;
 
 /**
- * プラグインの設定値。コンフィグの文字列を型付きの値に直し、既定値と範囲をそろえる。
+ * プラグインの設定値。コンフィグの文字列を型付きの値に直し、デフォルト値と範囲をそろえる。
  */
 final class Settings
 {
@@ -98,7 +98,7 @@ final class Settings
 
     /**
      * 表示の条件（MODULE_KEYS）はモジュール ID のコンフィグから、それ以外はブログのコンフィグから読む。
-     * モジュール ID が無いときは、表示の条件に空を返す読み手を渡す（既定値になる）。
+     * モジュール ID が無いときは、表示の条件に空を返す読み手を渡す（デフォルト値になる）。
      *
      * @param callable(string): string $blog
      * @param callable(string): string $module
@@ -161,7 +161,7 @@ final class Settings
     }
 
     /**
-     * @param bool $clamp 範囲外の数値を範囲に収めるなら true、既定値に戻すなら false
+     * @param bool $clamp 範囲外の数値を範囲に収めるなら true、デフォルト値に戻すなら false
      */
     private static function intInRange(string $value, int $default, int $min, int $max, bool $clamp): int
     {

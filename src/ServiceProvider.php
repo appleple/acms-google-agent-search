@@ -61,7 +61,7 @@ class ServiceProvider extends ACMS_App
 
         $inject = InjectTemplate::singleton();
         $inject->add('admin-module-select', PLUGIN_DIR . 'GoogleAgentSearch/template/module-select.html');
-        // 表示の条件はモジュール ID の設定（モジュールの編集画面の「表示設定」）で決める。空欄の項目は既定値になる。
+        // 表示の条件はモジュール ID の設定（モジュールの編集画面の「表示設定」）で決める。空欄の項目はデフォルト値になる。
         foreach (['GoogleAgentSearch', 'V2_GoogleAgentSearch'] as $moduleName) {
             $inject->add('admin-module-config-' . $moduleName, PLUGIN_DIR . 'GoogleAgentSearch/template/module-config.html');
         }

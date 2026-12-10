@@ -67,7 +67,7 @@ API キーとサービスアカウントキーのパスは、管理画面に保�
 
 コンフィグセットの割り当てに関係なく、設定ページの値を使います。
 
-| 項目 | キー | 既定値 | 説明 |
+| 項目 | キー | デフォルト値 | 説明 |
 | --- | --- | --- | --- |
 | 接続方式 | `google_agent_search_mode` | `lite` | `lite`（API キー）/ `standard`（サービスアカウント） |
 | プロジェクト ID | `google_agent_search_project_id` | | 必須 |
@@ -81,11 +81,11 @@ API キーとサービスアカウントキーのパスは、管理画面に保�
 
 ### モジュール ID の「表示設定」
 
-空欄の項目は既定値になります。モジュール ID を付けずに置いたモジュール（id の無い `BEGIN_MODULE GoogleAgentSearch` や、id を渡さない `module('V2_GoogleAgentSearch')`）は、すべて既定値で検索します。条件を変えたいときはモジュール ID を作ります。ルールごとのモジュール ID の設定にも対応します。
+空欄の項目はデフォルト値になります。モジュール ID を付けずに置いたモジュール（id の無い `BEGIN_MODULE GoogleAgentSearch` や、id を渡さない `module('V2_GoogleAgentSearch')`）は、すべてデフォルト値で検索します。条件を変えたいときはモジュール ID を作ります。ルールごとのモジュール ID の設定にも対応します。
 
 モジュール ID を作ったら、「条件設定」のキーワードを**グローバル**にします。ローカルのままだと、URL のキーワードではなくモジュール ID に固定したキーワード（空欄）で検索するため、何も表示されません。
 
-| 項目 | キー | 既定値 | 説明 |
+| 項目 | キー | デフォルト値 | 説明 |
 | --- | --- | --- | --- |
 | 1 ページの件数 | `google_agent_search_page_size` | `10` | 1〜50。Google の上限は基本インデックスで 25、Advanced で 50 |
 | 最大ページ数 | `google_agent_search_max_pages` | `10` | 1〜100。これより先のページへのリンクを出さない |
@@ -238,7 +238,7 @@ API キーとサービスアカウントキーのパスは、管理画面に保�
 - **未実装**: エントリー保存時の再クロール通知（`recrawlUris`）、サマリー（AI の回答）表示、プロモート結果。
 - **未確認**（Google Cloud の認証情報を使った実機での確認が必要）:
   - `pagemap` / og:image が Advanced website indexing で返るか（基本インデックスでは `pagemap.cse_thumbnail` が返ることを確認済み）
-  - 深いページの `offset` の上限（最大ページ数の既定値 10 の妥当性。2 ページ目の `offset` は確認済み）
+  - 深いページの `offset` の上限（最大ページ数のデフォルト値 10 の妥当性。2 ページ目の `offset` は確認済み）
   - `userPseudoId` を固定値にしたときの動作と品質への影響
 - **確認済み**（2026-12-10、standard モード・基本インデックス・developer.a-blogcms.jp）: 応答の項目名（`derivedStructData` の `title` / `htmlTitle` / `link` / `displayLink` / `snippets`）、件数、ページ送り、スペル訂正の提案、モジュール ID ごとの件数
 

@@ -35,7 +35,7 @@ final class SettingsTest extends TestCase
     }
 
     #[Test]
-    public function 未設定の項目は既定値になる(): void
+    public function 未設定の項目はデフォルト値になる(): void
     {
         $settings = $this->settings($this->liteValues());
 
@@ -122,7 +122,7 @@ final class SettingsTest extends TestCase
     }
 
     #[Test]
-    public function 数値の項目に不正な値が入っていたら既定値を使う(): void
+    public function 数値の項目に不正な値が入っていたらデフォルト値を使う(): void
     {
         $values = $this->liteValues();
         $values['google_agent_search_page_size'] = 'abc';
@@ -139,7 +139,7 @@ final class SettingsTest extends TestCase
     }
 
     #[Test]
-    public function 選択肢の項目に知らない値が入っていたら既定値を使う(): void
+    public function 選択肢の項目に知らない値が入っていたらデフォルト値を使う(): void
     {
         $values = $this->liteValues();
         $values['google_agent_search_mode'] = 'unknown';
