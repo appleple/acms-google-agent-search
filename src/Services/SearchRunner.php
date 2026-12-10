@@ -89,9 +89,7 @@ final class SearchRunner
     {
         $http = new GuzzleHttpClient();
         if ($settings->mode === Settings::MODE_STANDARD) {
-            $publicRoot = defined('SCRIPT_DIR') ? SCRIPT_DIR : '';
-
-            return new StandardDriver($http, new ServiceAccountTokenProvider($cache, $publicRoot, $now));
+            return new StandardDriver($http, new ServiceAccountTokenProvider($cache, $now));
         }
 
         return new LiteDriver($http);

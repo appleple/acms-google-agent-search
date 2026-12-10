@@ -23,13 +23,11 @@ final class ServiceAccountTokenProvider implements AccessTokenProvider
     private const EXPIRY_MARGIN_SECONDS = 300;
 
     /**
-     * @param string $publicRoot 公開ディレクトリ（ドキュメントルート）。この中に置かれた鍵は使わない
      * @param Closure(): int $now
      * @param (Closure(array<string, mixed>): array<string, mixed>)|null $fetcher 鍵の内容からトークンの応答を返す（テスト用）
      */
     public function __construct(
         private readonly ResultCache $cache,
-        private readonly string $publicRoot,
         private readonly Closure $now,
         private readonly ?Closure $fetcher = null
     ) {
@@ -74,10 +72,9 @@ final class ServiceAccountTokenProvider implements AccessTokenProvider
         if ($realPath === false || !is_file($realPath) || !is_readable($realPath)) {
             throw new SearchException(SearchException::CONFIG_ERROR, 'サービスアカウントの鍵を読めません', 0, '', ['problems' => ['service_account_path']]);
         }
-        $publicRoot = realpath($this->publicRoot);
-        if ($publicRoot !== false && str_starts_with($realPath, rtrim($publicRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)) {
-            throw new SearchException(SearchException::CONFIG_ERROR, 'サービスアカウントの鍵が公開ディレクトリの中にあります', 0, '', ['problems' => ['service_account_path']]);
-        }
+        // Why not 公開ディレクトリの中の鍵を拒否する: 公開ディレクトリの中でも .htaccess などで配信を止めている
+        // 運用がある（a-blog cms の private/ など）。外に置けない共用サーバーもあるため、置き場所の判断は設定画面の
+        // 案内に任せ、ここでは読めるかどうかだけを確かめる。
         $key = json_decode((string) file_get_contents($realPath), true);
         if (
             !is_array($key)

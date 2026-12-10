@@ -131,15 +131,16 @@
         {% endif %}
         <input id="google_agent_search_api_key" type="password" name="google_agent_search_api_key" value="{{ config.persisted.get('google_agent_search_api_key') }}" autocomplete="off" class="acms-admin-form-width-medium" />
         <input type="hidden" name="config[]" value="google_agent_search_api_key" />
-        <p class="acms-admin-text-info">API キーが漏れると、第三者がこのプロジェクトの課金で検索できます。テンプレートやブラウザには出力しません。</p>
+        <p class="acms-admin-text-helper acms-admin-mt-1">API キーが漏れると、第三者がこのプロジェクトの課金で検索できます。テンプレートやブラウザには出力しません。</p>
       {{ form.row_end() }}
 
-      {{ form.row_start('google_agent_search_service_account_path', 'サービスアカウントの鍵', 'サービスアカウントの方式で使います。鍵の JSON ファイルは公開ディレクトリの外に置き、そのフルパスを入力します。') }}
+      {{ form.row_start('google_agent_search_service_account_path', 'サービスアカウントの鍵', 'サービスアカウントの方式で使います。鍵の JSON ファイルのフルパスを入力します。') }}
         {% if envServiceAccountPath %}
           <p class="acms-admin-text-info">環境変数 GOOGLE_AGENT_SEARCH_SERVICE_ACCOUNT_PATH の値を使っています。ここに入力した値は使われません。</p>
         {% endif %}
         <input id="google_agent_search_service_account_path" type="text" name="google_agent_search_service_account_path" value="{{ config.get('google_agent_search_service_account_path') }}" placeholder="/home/example/private/service-account.json" class="acms-admin-form-width-large" />
         <input type="hidden" name="config[]" value="google_agent_search_service_account_path" />
+        <p class="acms-admin-text-helper acms-admin-mt-1">鍵の JSON ファイルは認証に使うため、公開ディレクトリの外に置くことを推奨します。公開ディレクトリの中に置く場合は、.htaccess などでブラウザから読めないようにしてください。</p>
       {{ form.row_end() }}
   </table>
 

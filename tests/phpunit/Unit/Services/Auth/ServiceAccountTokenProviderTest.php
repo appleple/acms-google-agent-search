@@ -65,7 +65,6 @@ final class ServiceAccountTokenProviderTest extends TestCase
     {
         return new ServiceAccountTokenProvider(
             $cache,
-            $this->dir . '/public',
             fn (): int => $this->now,
             function (array $key) use ($expiresIn): array {
                 $this->fetchCount++;
@@ -108,12 +107,14 @@ final class ServiceAccountTokenProviderTest extends TestCase
     }
 
     #[Test]
-    public function 公開ディレクトリの中の鍵は使わない(): void
+    public function 公開ディレクトリの中の鍵も使う(): void
     {
         $path = $this->writeKey($this->dir . '/public/key.json');
 
-        $this->assertConfigError(fn () => $this->provider(new ArrayResultCache())->token($this->settings($path)));
-        $this->assertSame(0, $this->fetchCount);
+        $token = $this->provider(new ArrayResultCache())->token($this->settings($path));
+
+        $this->assertSame('token-1', $token);
+        $this->assertSame(1, $this->fetchCount);
     }
 
     #[Test]
@@ -130,7 +131,6 @@ final class ServiceAccountTokenProviderTest extends TestCase
         $path = $this->writeKey($this->dir . '/private/key.json');
         $provider = new ServiceAccountTokenProvider(
             new ArrayResultCache(),
-            $this->dir . '/public',
             fn (): int => $this->now,
             static fn (array $key): array => ['error' => 'invalid_grant']
         );
