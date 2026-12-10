@@ -10,13 +10,13 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Google Agent Search（Vertex AI Search / Discovery Engine）でサイト内検索をする拡張アプリ。
+ * Google Agent Search（Vertex AI Search / Discovery Engine）でサイト内検索をする。
  * Custom Search JSON API（2027-01-01 終了）の後継として、Json_2Tpl の検索テンプレートを移行できる形で結果を出す。
  */
 class ServiceProvider extends ACMS_App
 {
     /**
-     * V2 モジュールを拡張アプリに置けるのが Ver. 3.2.27 以降のため。
+     * V2 モジュールを extension/plugins に置けるのが Ver. 3.2.27 以降のため。
      */
     public const MIN_ACMS_VERSION = '3.2.27';
 
@@ -73,6 +73,8 @@ class ServiceProvider extends ACMS_App
                 return Twig::renderTemplate('@google_agent_search/admin/main.twig', [
                     'envApiKey' => self::envIsSet(Settings::ENV_API_KEY),
                     'envServiceAccountPath' => self::envIsSet(Settings::ENV_SERVICE_ACCOUNT_PATH),
+                    // 変数表・スニペットはプラグインに同梱した静的な HTML をポップアップで開く。
+                    'acmsCodeUrl' => '/' . DIR_OFFSET . ltrim(PLUGIN_DIR, '/') . 'GoogleAgentSearch/template/acms-code/',
                 ]);
             });
             $inject->add('admin-topicpath', PLUGIN_DIR . 'GoogleAgentSearch/template/admin/topicpath.html');

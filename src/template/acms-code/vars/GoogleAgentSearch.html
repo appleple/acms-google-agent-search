@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/vars.css" />
+<title>GoogleAgentSearch</title>
+</head>
+<body>
+  <h1>GoogleAgentSearch</h1>
+  <var>keyword<span>検索キーワード（空白を整え、200 文字まで）</span></var>
+  <var>searchStatus<span>idle（キーワード無し）/ success / empty（0 件）/ error</span></var>
+  <var>isStale<span>上限超過のため古いキャッシュを返したとき 1</span></var>
+
+  <fieldset><legend>error<span>検索に失敗したとき</span></legend>
+    <var>code<span>失敗の種類（config_error / auth_error / quota_exceeded など）</span></var>
+  </fieldset>
+
+  <fieldset><legend>spelling<span>スペル訂正があったとき</span></legend>
+    <var>correctedQuery<span>訂正後のキーワード</span></var>
+    <var>htmlCorrectedQuery<span>訂正後のキーワード（HTML エスケープ済み）</span></var>
+    <var>isApplied<span>訂正したキーワードで検索したとき 1（提案だけのときは空）</span></var>
+  </fieldset>
+
+  <fieldset><legend>searchInformation<span>結果があったとき（0 件を含む）</span></legend>
+    <var>totalResults<span>推定件数</span></var>
+    <var>formattedTotalResults<span>推定件数（3 桁区切り）</span></var>
+  </fieldset>
+
+  <fieldset><legend>notFound<span>0 件のとき</span></legend>
+    <var>searchTerms<span>検索キーワード</span></var>
+  </fieldset>
+
+  <fieldset class="loop"><legend class="loop">items:loop<span>検索結果</span></legend>
+    <var>index<span>通し番号（2 ページ目以降も続きから）</span></var>
+    <var>title<span>タイトル（テキスト）</span></var>
+    <var>htmlTitle<span>タイトル（一致語を &lt;b&gt; で囲んだ HTML。[raw] で出力）</span></var>
+    <var>link<span>URL（http / https のみ）</span></var>
+    <var>displayLink<span>ホスト名</span></var>
+    <var>formattedUrl<span>表示用の URL</span></var>
+    <var>htmlFormattedUrl<span>表示用の URL（一致語を &lt;b&gt; で囲んだ HTML。[raw] で出力）</span></var>
+    <var>snippet<span>抜粋（テキスト）</span></var>
+    <var>htmlSnippet<span>抜粋（一致語を &lt;b&gt; で囲んだ HTML。[raw] で出力）</span></var>
+    <var>image<span>og:image などの画像 URL（無ければ空）</span></var>
+    <var>items.i<span>ループの何番目か（1 から）</span></var>
+    <fieldset><legend>pagemap<span>Google が返したページの付加情報（中身はページによって変わる）</span></legend>
+      <fieldset class="loop"><legend class="loop">cse_image:loop<span>代表画像</span></legend>
+        <var>src<span>画像 URL</span></var>
+      </fieldset>
+      <fieldset class="loop"><legend class="loop">cse_thumbnail:loop<span>Google が作ったサムネイル</span></legend>
+        <var>src<span>画像 URL</span></var>
+        <var>width<span>幅</span></var>
+        <var>height<span>高さ</span></var>
+      </fieldset>
+    </fieldset>
+  </fieldset>
+
+  <fieldset><legend>queries<span>ページ送り（前へ・次へ）</span></legend>
+    <fieldset class="loop"><legend class="loop">request:loop<span>今のページ</span></legend>
+      <var>searchTerms<span>検索キーワード</span></var>
+      <var>startIndex<span>このページの先頭の位置（1 から）</span></var>
+      <var>count<span>このページの件数</span></var>
+      <var>totalResults<span>推定件数</span></var>
+    </fieldset>
+    <fieldset class="loop"><legend class="loop">previousPage:loop<span>前のページがあるとき</span></legend>
+      <var>startIndex<span>前のページの先頭の位置（?start= に渡す）</span></var>
+      <var>count<span>1 ページの件数</span></var>
+    </fieldset>
+    <fieldset class="loop"><legend class="loop">nextPage:loop<span>次のページがあるとき</span></legend>
+      <var>startIndex<span>次のページの先頭の位置（?start= に渡す）</span></var>
+      <var>count<span>1 ページの件数</span></var>
+    </fieldset>
+  </fieldset>
+
+  <fieldset><legend>pager<span>ページ番号（最大 10 件、最大ページ数まで）</span></legend>
+    <fieldset class="loop"><legend class="loop">pages:loop<span>ページ番号のループ</span></legend>
+      <var>page<span>ページ番号</span></var>
+      <var>startIndex<span>そのページの先頭の位置（?start= に渡す）</span></var>
+      <var>isCurrent<span>今のページのとき 1</span></var>
+    </fieldset>
+  </fieldset>
+</body>
+</html>

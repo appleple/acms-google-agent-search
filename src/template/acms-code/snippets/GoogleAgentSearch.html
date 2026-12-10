@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="src/snippets.css" />
+<script src="src/snippets.js"></script>
+<title>GoogleAgentSearch</title>
+</head>
+<body>
+<h1>GoogleAgentSearch</h1>
+<textarea>
+&lt;form action="%{BLOG_URL}search/" method="get"&gt;
+  &lt;input type="text" name="keyword" value="%{KEYWORD}"&gt;
+  &lt;button type="submit"&gt;検索&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;!-- BEGIN_MODULE GoogleAgentSearch --&gt;
+
+&lt;!-- BEGIN error --&gt;
+&lt;p&gt;検索に失敗しました。時間をおいてお試しください。（{code}）&lt;/p&gt;
+&lt;!-- END error --&gt;
+
+&lt;!-- BEGIN spelling --&gt;
+&lt;p&gt;もしかして: {correctedQuery}&lt;/p&gt;
+&lt;!-- END spelling --&gt;
+
+&lt;!-- BEGIN searchInformation --&gt;
+&lt;p&gt;約 {formattedTotalResults} 件&lt;/p&gt;
+&lt;!-- END searchInformation --&gt;
+
+&lt;!-- BEGIN notFound --&gt;
+&lt;p&gt;「{searchTerms}」に一致するページは見つかりませんでした。&lt;/p&gt;
+&lt;!-- END notFound --&gt;
+
+&lt;!-- BEGIN items:loop --&gt;
+&lt;article&gt;
+  &lt;!-- BEGIN_IF [{image}/nem] --&gt;&lt;img src="{image}" alt=""&gt;&lt;!-- END_IF --&gt;
+  &lt;h2&gt;&lt;a href="{link}"&gt;{htmlTitle}[raw]&lt;/a&gt;&lt;/h2&gt;
+  &lt;p&gt;{htmlSnippet}[raw]&lt;/p&gt;
+  &lt;p&gt;{displayLink}&lt;/p&gt;
+&lt;/article&gt;
+&lt;!-- END items:loop --&gt;
+
+&lt;!-- BEGIN queries --&gt;
+&lt;!-- BEGIN previousPage:loop --&gt;
+&lt;a href="?keyword=%{KEYWORD}[url]&amp;start={startIndex}"&gt;前へ&lt;/a&gt;
+&lt;!-- END previousPage:loop --&gt;
+&lt;!-- BEGIN nextPage:loop --&gt;
+&lt;a href="?keyword=%{KEYWORD}[url]&amp;start={startIndex}"&gt;次へ&lt;/a&gt;
+&lt;!-- END nextPage:loop --&gt;
+&lt;!-- END queries --&gt;
+
+&lt;!-- BEGIN pager --&gt;
+&lt;!-- BEGIN pages:loop --&gt;
+&lt;!-- BEGIN_IF [{isCurrent}/nem] --&gt;
+&lt;span&gt;{page}&lt;/span&gt;
+&lt;!-- ELSE --&gt;
+&lt;a href="?keyword=%{KEYWORD}[url]&amp;start={startIndex}"&gt;{page}&lt;/a&gt;
+&lt;!-- END_IF --&gt;
+&lt;!-- END pages:loop --&gt;
+&lt;!-- END pager --&gt;
+
+&lt;!-- END_MODULE GoogleAgentSearch --&gt;
+</textarea>
+</body>
+</html>
